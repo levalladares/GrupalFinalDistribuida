@@ -1,0 +1,107 @@
+services:
+  dbserver:
+    image: postgres:17.7-alpine3.23
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: YEYVh118
+      POSTGRES_DB: distribuida
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - 54330:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  consul:
+    image: consul:1.15.4
+    command: |
+      agent -dev
+      -ui
+      -bind 0.0.0.0
+      -client 0.0.0.0
+    expose:
+      - 8500
+    ports:
+      - 8500:8500
+
+  proxy:
+    image: traefik:3.6.6
+    command: |
+      --api.insecure=true
+      --api.dashboard=true
+      --providers.consulCatalog=true
+      --providers.consulCatalog.refreshInterval=5s
+      --providers.consulCatalog.exposedByDefault=false
+      --providers.consulCatalog.endpoint.address=consul:8500
+    ports:
+      - 8888:8080
+      - 8080:80
+    depends_on:
+      - consul
+
+  authors:
+    image: levalladares/app-authors
+    environment:
+      JAVAX_SQL_DATASOURCE_AUTHORSDS_DATASOURCE_URL: jdbc:postgresql://dbserver:5432/distribuida
+      JAVAX_SQL_DATASOURCE_AUTHORSDS_DATASOURCE_USER: postgres
+      JAVAX_SQL_DATASOURCE_AUTHORSDS_DATASOURCE_PASSWORD: YEYVh118
+      SERVER_PORT: 8080
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+    expose:
+      - 8080
+    deploy:
+      replicas: 1
+    depends_on:
+      - dbserver
+      - consul
+
+  books:
+    image: levalladares/app-books
+    environment:
+      JAVAX_SQL_DATASOURCE_BOOKSDS_DATASOURCE_URL: jdbc:postgresql://dbserver:5432/distribuida
+      JAVAX_SQL_DATASOURCE_BOOKSDS_DATASOURCE_USER: postgres
+      JAVAX_SQL_DATASOURCE_BOOKSDS_DATASOURCE_PASSWORD: YEYVh118
+      SERVER_PORT: 8080
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+    expose:
+      - 8080
+    deploy:
+      replicas: 1
+    depends_on:
+      - dbserver
+      - authors
+      - consul
+      -
+  app-web-vaadin:
+    image: anthonyjoel/app-web-vaadin
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://dbserver:5432/distribuida
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: YEYVh118
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+      SERVER_PORT: 8081
+      SPRING_CLOUD_CONSUL_HOST: consul
+      SPRING_CLOUD_CONSUL_PORT: 8500
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "false"
+      LOGGING_LEVEL_ROOT: INFO
+    expose:
+      - 8081
+    ports:
+      - "8081:8081"
+    deploy:
+      replicas: 1
+    depends_on:
+      dbserver:
+        condition: service_healthy
+      consul:
+        condition: service_started
+
+volumes:
+  postgres-data:

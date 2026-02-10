@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+*.gradle.bak
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+*.class
+
+# Logs
+logs/
+*.log
+
+# Local
+.env
+local.properties

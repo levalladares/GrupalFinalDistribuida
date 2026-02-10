@@ -1,0 +1,17 @@
+#
+# docker build -f src/main/docker/Dockerfile.jvm -t app-customers .
+# docker build -f src/main/docker/Dockerfile.jvm -t levalladares/app-customers .
+# docker push levalladares/app-customers
+#
+#
+
+FROM docker.io/eclipse-temurin:21-jre-alpine
+
+ENV LANGUAJE='en_US:en'
+
+RUN mkdir /app
+WORKDIR /app
+
+COPY build/libs/app-customers-1.0.0-SNAPSHOT.jar app.jar
+
+CMD ["java", "-jar", "app.jar"]

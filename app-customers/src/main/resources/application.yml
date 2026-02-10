@@ -1,0 +1,39 @@
+micronaut:
+  application:
+    name: app-customers
+  server:
+    port: 8081
+  #config-client:
+   # enabled: false
+
+datasources:
+  default:
+    url: jdbc:postgresql://localhost:5432/books-db
+    driverClassName: org.postgresql.Driver
+    username: postgres
+    password: 1234
+    dialect: POSTGRES
+    schema-generate: CREATE_DROP
+
+jpa:
+  default:
+    properties:
+      hibernate:
+        hbm2ddl:
+          auto: update
+        show_sql: false
+        format_sql: false
+
+consul:
+  client:
+    host: localhost
+    port: 8500
+    registration:
+      enabled: true
+  discovery:
+    enabled: true
+
+logger:
+  levels:
+    com.programacion.distribuida: INFO
+    io.micronaut: INFO

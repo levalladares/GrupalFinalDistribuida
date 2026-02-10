@@ -1,0 +1,11 @@
+micronaut:
+  application:
+    name: app-recommend
+  server:
+    port: 9090
+
+openai:
+  api-key: xxyyzz
+  base-url: http://localhost:8080
+  model: llama-3.2-1b-instruct-q8_0.gguf
+
